@@ -33,7 +33,7 @@ Marketing leads only pay off if Sales acts on them. This project follows a year 
 
 ## Why it matters
 
-Working half of the untouched leads, even at the slow-reply rate, adds about $2M a year. The reviews also show Marketing which campaigns bring leads Sales won't work.
+Working half of the untouched leads, even at the slow-reply rate, adds about $2M a year. The reviews also show Marketing which campaigns bring leads Sales won't work. New reps are where follow-up habits start, so the [onboarding program](https://github.com/ekene-ok/marketing-lead-onboarding) is the follow-on project.
 
 ## Words used here
 
