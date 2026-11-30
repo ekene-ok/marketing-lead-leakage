@@ -1,0 +1,27 @@
+# Acquisition East: marketing lead review, September 2026
+
+For the monthly 30-minute review with the Acquisition East director. Made-up data for Ashgrove Research, a fictional company.
+
+## The headline
+
+18% of this month's 370 marketing leads were never worked. Based on how similar leads convert when someone follows up, they were worth about **$73K** in first-year memberships.
+
+## The numbers
+
+| Measure | This month | Team, 12-month average | Company, this month |
+|---|---|---|---|
+| Marketing leads | 370 | 377 a month | 284 a team |
+| Never worked | 18% | 16% | 30% |
+| Never reached a rep | 4% | 4% | 6% |
+| Worked within a day | 75% | 78% | 51% |
+| Typical hours to first touch | 5 | 5 | 12 |
+| Disqualified with no reason | 11% | 16% | 26% |
+
+## Next steps
+
+1. **Work the 16 high-intent leads still untouched** (demo requests, trial sign-ups and members asking for an analyst) this week, before anything else.
+
+## Bring back to Marketing
+
+- Which campaigns brought leads the team chose not to work, and why
+- Any lead type the team wants more of, or less of, next quarter

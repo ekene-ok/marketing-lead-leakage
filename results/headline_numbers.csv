@@ -1,0 +1,21 @@
+,value
+leads,24000
+share_never_worked,0.285
+never_worked,6836
+share_unrouted,0.054
+share_of_unrouted_never_worked,0.951
+won_value_from_worked_leads,22836100
+value_unworked_low,3999766
+value_unworked_likely,7277982
+value_unworked_high,8240400
+opp_rate_within_1h,0.228
+opp_rate_over_3_days,0.085
+top_team,Acquisition West
+top_team_value_likely,1616634
+top_two_teams_share_of_value,0.406
+customer_share_never_worked,0.343
+acquisition_share_never_worked,0.259
+analyst_requests_never_worked,0.27
+best_team_never_worked,0.159
+worst_team_never_worked,0.45
+disqualified_no_reason,0.278

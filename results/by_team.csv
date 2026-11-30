@@ -1,0 +1,8 @@
+team,business,leads,share_unrouted,share_never_worked,median_hours_to_first_touch,share_worked_within_a_day,opportunity_rate,share_disqualified_no_reason
+Acquisition Central,Acquisition,4173,0.041,0.232,9.2,0.623,0.112,0.202
+Acquisition East,Acquisition,4527,0.036,0.159,5.1,0.776,0.122,0.159
+Acquisition US,Acquisition,4355,0.051,0.277,12.7,0.531,0.096,0.259
+Acquisition West,Acquisition,3571,0.12,0.396,20.1,0.344,0.078,0.45
+Customer Enterprise,Customer,2864,0.032,0.363,25.7,0.301,0.094,0.381
+Customer Mid-market,Customer,2543,0.064,0.45,29.5,0.228,0.073,0.499
+Customer Public Sector,Customer,1967,0.027,0.174,8.1,0.693,0.131,0.198
