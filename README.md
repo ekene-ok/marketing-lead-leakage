@@ -18,12 +18,19 @@ Marketing leads only pay off if Sales acts on them. This project follows a year 
 
 **How to read it:** each bar is what a team's untouched leads were likely worth in a year. Green marks the two teams with the most to recover.
 
+## Checked against real data
+
+No company publishes when its reps followed up each lead, so I checked what I could on [8,000 real B2B leads](real_data/README.md) that Olist, a Brazilian marketplace, made public.
+
+- **Leads go cold fast:** 55% of won deals closed within two weeks of first contact, and the third month added only 5 points
+- **The best leads had no recorded source:** they became sellers 21% of the time, against about 15% for search, so Marketing couldn't take credit for them
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="charts/02_conversion_by_speed_dark.png">
-  <img alt="Leads worked within an hour convert 2.7 times as often" src="charts/02_conversion_by_speed.png">
+  <source media="(prefers-color-scheme: dark)" srcset="real_data/charts/01_days_to_win_dark.png">
+  <img alt="55% of won deals closed within two weeks of first contact" src="real_data/charts/01_days_to_win.png">
 </picture>
 
-**How to read it:** each bar shows how often a lead became a sales opportunity, by how long it waited for a first reply.
+**How to read it:** each bar is the share of all real won deals that had closed by that point after the first contact.
 
 ## What I'd do
 
@@ -65,6 +72,13 @@ Working half of the untouched leads, even at the slow-reply rate, adds about $2M
 | `04_value_of_unworked.sql` | Value of never-worked leads by team, three cases | `results/value_of_unworked.csv` |
 | `05_value_by_lead_type.sql` | Which lead types are skipped, and their value | `results/value_by_lead_type.csv` |
 
+### Speed to lead in the made-up data
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/02_conversion_by_speed_dark.png">
+  <img alt="Leads worked within an hour convert 2.7 times as often" src="charts/02_conversion_by_speed.png">
+</picture>
+
 ### How the lost value is estimated
 
 Each never-worked lead gets the opportunity rate of worked leads of the same type, then its business's win rate (26% Acquisition, 41% Customer) and average first-year value of a won membership.
@@ -100,6 +114,11 @@ Of leads never routed, 95% were never worked. Across all teams, 28% of disqualif
 
 `src/make_reviews.py` builds a one-page review for each team for the latest month ([September 2026](reviews/README.md)): the month against the team's own 12-month average and the company, the likely value of that month's untouched leads, and up to three next steps chosen by simple rules (routing gaps over 5%, untouched high-intent leads, under 60% worked within a day, over 30% disqualified with no reason). [docs/review_rhythm.md](docs/review_rhythm.md) sets out how the 30-minute meeting runs.
 
+### Benchmarks and real data
+
+- The planted speed effect is milder than published research. In a Harvard Business Review audit of 2,241 US companies, firms that tried to reach a lead within an hour were nearly seven times as likely to qualify it as firms that tried an hour later (Oldroyd, McElheran and Elkington, "The Short Life of Online Sales Leads", 2011)
+- [real_data/](real_data/README.md) runs six queries on Olist's public Marketing Funnel data (Kaggle). It confirms that wins cluster in the first weeks, that a large share of good leads have no recorded source, and that conversion varies widely by landing page. It can't test follow-up speed directly, because Olist only records won deals
+
 ### What would change the answer
 
 - If skipped leads are much weaker than others of their type, the true value sits nearer the low case
@@ -126,7 +145,7 @@ python -m pytest tests
 
 ### Tools
 
-SQL (DuckDB), Python (pandas, numpy, matplotlib), pytest.
+SQL (DuckDB), Python (pandas, numpy, matplotlib), pytest. Real-data check on Olist's Marketing Funnel dataset.
 
 </details>
 

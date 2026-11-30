@@ -1,0 +1,11 @@
+source,leads,won,win_rate
+unknown,861,181.0,0.2102
+paid_search,1182,175.0,0.1481
+organic_search,1736,255.0,0.1469
+direct_traffic,380,54.0,0.1421
+referral,211,24.0,0.1137
+other_publicities,41,3.0,0.0732
+display,75,5.0,0.0667
+social,1051,66.0,0.0628
+email,347,14.0,0.0403
+other,114,4.0,0.0351
