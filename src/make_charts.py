@@ -13,7 +13,9 @@ SRC = "made-up Ashgrove Research leads, 24,000 marketing leads, October 2025 to 
 
 
 def money(v):
-    return f"${v / 1e6:.1f}M" if v >= 1e6 else f"${v / 1e3:.0f}K"
+    sign = "-" if v < 0 else ""
+    v = abs(v)
+    return f"{sign}${v / 1e6:.1f}M" if v >= 1e6 else f"{sign}${v / 1e3:.0f}K"
 
 
 def main():
@@ -21,16 +23,17 @@ def main():
     h = pd.read_csv(RES / "headline_numbers.csv", index_col=0)["value"]
     team = pd.read_csv(RES / "by_team.csv").set_index("team")
 
-    # 1. Where the money in never-worked leads sits
-    v = pd.read_csv(RES / "value_of_unworked.csv")
-    share_top2 = v.value_likely.head(2).sum() / v.value_likely.sum()
+    # 1. Where the money in never-worked leads sits (adjusted for reps skipping weaker leads)
+    v = pd.read_csv(RES / "value_adjusted_by_team.csv")
+    unrouted = pd.read_csv(RES / "value_of_unworked.csv").set_index("team").never_routed
+    share_top2 = v.value_likely_adjusted.head(2).sum() / v.value_likely_adjusted.sum()
     fig, ax = b.chart(height=5.8, label_in=1.9)
-    b.titles(fig, f"Two teams hold {share_top2:.0%} of the {money(v.value_likely.sum())} in leads nobody worked",
-             "Likely first-year membership value of marketing leads never worked, by sales team, over a year")
-    b.hbar(ax, list(v.team), list(v.value_likely), {0, 1}, money, HL, room=0.4,
+    b.titles(fig, f"Two teams hold {share_top2:.0%} of the {money(v.value_likely_adjusted.sum())} in leads nobody worked",
+             "Likely first-year value of marketing leads never worked, by team, adjusted for reps skipping weaker leads")
+    b.hbar(ax, list(v.team), list(v.value_likely_adjusted), {0, 1}, money, HL, room=0.4,
            sublabels=[f"{team.loc[t, 'share_never_worked']:.0%} of leads never worked" for t in v.team])
     top = v.iloc[0]
-    b.note_after(ax, money(top.value_likely), f"{top.never_routed:,.0f} never reached a rep")
+    b.note_after(ax, money(top.value_likely_adjusted), f"{unrouted[top.team]:,.0f} never reached a rep")
     b.credit(fig, SRC)
     b.save(fig, OUT / "01_value_of_unworked_by_team.png")
 
@@ -57,6 +60,32 @@ def main():
     b.note_after(ax, f"{float(h['analyst_requests_never_worked']):.0%}", "the Customer lead most likely to buy")
     b.credit(fig, SRC)
     b.save(fig, OUT / "03_never_worked_by_lead_type.png")
+
+    # 4. Three ways to work more leads
+    pl = pd.read_csv(RES / "capacity_plans.csv")
+    order = [2, 0, 1]
+    labels = ["Re-rank leads, same reps", "Add about three reps", "Make today's reps work every lead"]
+    fig, ax = b.chart(height=3.9, label_in=2.6)
+    b.titles(fig, "Three more reps beat re-ranking; stretching today's team risks a loss",
+             "Net first-year value a year, likely case with low to high range")
+    b.dotrange(ax, labels, [pl.net_value_likely[i] / 1e6 for i in order], [pl.net_value_low[i] / 1e6 for i in order],
+               [pl.net_value_high[i] / 1e6 for i in order], {0, 1}, lambda x: money(x * 1e6), HL,
+               xlim=(-1.2, 7.4), zero=True,
+               sublabels=["free, starts this month", f"cost about {money(float(h['added_cost_likely']))} a year",
+                          "every first reply slows down"])
+    b.credit(fig, "Made-up Ashgrove Research leads; capacity assumptions in src/run_analysis.py")
+    b.save(fig, OUT / "04_capacity_plans.png")
+
+    # 5. Why the first estimate ran high: skipped leads look weaker
+    fig, ax = b.chart(height=3.4, label_in=2.4)
+    b.titles(fig, "Reps skip the leads that look weaker, so the first estimate ran high",
+             "Share of leads with each sign, untouched against worked")
+    b.paired_hbar(ax, ["Senior contact", "Personal email"],
+                  [float(h["worked_share_senior"]) * 100, float(h["worked_share_personal"]) * 100],
+                  [float(h["skipped_share_senior"]) * 100, float(h["skipped_share_personal"]) * 100],
+                  {0, 1}, lambda x: f"{x:.0f}%", HL, names=("Worked", "Never worked"))
+    b.credit(fig, SRC)
+    b.save(fig, OUT / "05_skipped_leads_look_weaker.png")
 
 
 if __name__ == "__main__":
