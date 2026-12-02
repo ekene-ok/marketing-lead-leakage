@@ -23,7 +23,7 @@ The main project uses made-up data, because no company publishes when its reps f
 
 | Main project (made-up) | Real data (Olist) |
 |---|---|
-| Slow follow-up loses deals: leads worked within an hour convert 2.7 times as often as leads left 3 days | Wins cluster early: over half within two weeks, few after two months. Olist doesn't record follow-up times, so speed itself can't be tested |
+| Slow follow-up loses deals: leads worked within an hour convert 2.9 times as often as leads left 3 days | Wins cluster early: over half within two weeks, few after two months. Olist doesn't record follow-up times, so speed itself can't be tested |
 | Teams differ a lot in how they work leads | 14 reps with 20 or more wins took a typical 9 to 41 days to close, most between 9 and 18 |
 | Disqualified leads without a reason stop Marketing learning | Won deals without revenue or size recorded stop anyone valuing the pipeline |
 
