@@ -4,18 +4,18 @@ For the monthly 30-minute review with the Acquisition East director. Made-up dat
 
 ## The headline
 
-18% of this month's 370 marketing leads were never worked. Based on how similar leads convert when someone follows up, they were worth about **$73K** in first-year memberships.
+21% of this month's 370 marketing leads were never worked. Based on how similar-looking leads convert when someone follows up, at this team's usual speed and allowing for reps skipping the weaker ones, they were worth about **$71K** in first-year memberships.
 
 ## The numbers
 
 | Measure | This month | Team, 12-month average | Company, this month |
 |---|---|---|---|
 | Marketing leads | 370 | 377 a month | 284 a team |
-| Never worked | 18% | 16% | 30% |
+| Never worked | 21% | 16% | 29% |
 | Never reached a rep | 4% | 4% | 6% |
-| Worked within a day | 75% | 78% | 51% |
+| Worked within a day | 73% | 77% | 51% |
 | Typical hours to first touch | 5 | 5 | 12 |
-| Disqualified with no reason | 11% | 16% | 26% |
+| Disqualified with no reason | 13% | 14% | 27% |
 
 ## Next steps
 

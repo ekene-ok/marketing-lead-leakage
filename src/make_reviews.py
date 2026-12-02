@@ -5,8 +5,12 @@ puts a dollar figure on the leads nobody worked, and picks up to three next step
 Writes reviews/<team>.md and reviews/README.md. Run after src/run_analysis.py.
 """
 from pathlib import Path
+import sys
 import duckdb
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from run_analysis import lead_values, UNSEEN_GAP
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA, RES, OUT = ROOT / "data", ROOT / "results", ROOT / "reviews"
@@ -14,7 +18,7 @@ HIGH_INTENT = {"Demo request", "Member asked for an analyst", "Free research tri
 
 
 def unit_values(con):
-    """Likely value of one never-worked lead of each type: opportunity rate x win rate x average won value."""
+    """First-order value of one never-worked lead of each type (kept for comparison; the pages use lead_values)."""
     return con.execute("""
         WITH rates AS (SELECT lead_type, business, AVG(CASE WHEN opportunity THEN 1.0 ELSE 0 END) AS opp
                        FROM leads WHERE hours_to_first_touch IS NOT NULL GROUP BY lead_type, business),
@@ -70,7 +74,9 @@ def main():
     con = duckdb.connect()
     con.execute(f"CREATE TABLE leads AS SELECT * FROM read_csv_auto('{DATA / 'leads.csv'}')")
     leads = con.execute("SELECT * FROM leads").df()
-    leads["unit_value"] = leads.lead_type.map(unit_values(con))
+    # value of each lead if worked at its team's usual speed, matched on what reps can see, with the likely
+    # allowance for what they can't (see run_analysis.second_order)
+    leads["unit_value"] = lead_values(leads)[0]["ev_usual_speed"].to_numpy() * UNSEEN_GAP[1]
     leads["month"] = pd.to_datetime(leads.created_at).dt.to_period("M")
     month = leads.month.max()
     label = month.strftime("%B %Y")
@@ -96,7 +102,7 @@ For the monthly 30-minute review with the {team} director. Made-up data for Ashg
 
 ## The headline
 
-{m['never_worked']:.0%} of this month's {m['leads']:,} marketing leads were never worked. Based on how similar leads convert when someone follows up, they were worth about **${m['value_never_worked'] / 1e3:,.0f}K** in first-year memberships.
+{m['never_worked']:.0%} of this month's {m['leads']:,} marketing leads were never worked. Based on how similar-looking leads convert when someone follows up, at this team's usual speed and allowing for reps skipping the weaker ones, they were worth about **${m['value_never_worked'] / 1e3:,.0f}K** in first-year memberships.
 
 ## The numbers
 
