@@ -19,8 +19,26 @@ def test_pipeline_reproduces_headline_numbers():
     subprocess.run([sys.executable, "src/run_analysis.py"], cwd=ROOT, check=True, capture_output=True)
     h = pd.read_csv(ROOT / "results" / "headline_numbers.csv", index_col=0)["value"]
     assert int(h["leads"]) == 24_000
-    assert abs(float(h["share_never_worked"]) - 0.285) < 0.001
-    assert int(float(h["value_unworked_likely"])) == 7_277_982
+    assert abs(float(h["share_never_worked"]) - 0.279) < 0.001
+    assert int(float(h["value_unworked_likely"])) == 7_766_435
+    assert int(float(h["value_adjusted_likely"])) == 5_631_170
+
+
+def test_adjusted_range_holds_the_planted_value():
+    """The data plants what untouched leads were really worth; the corrected range must contain it,
+    and the first-order estimate must sit above it (reps skip weaker leads)."""
+    h = pd.read_csv(ROOT / "results" / "headline_numbers.csv", index_col=0)["value"]
+    low, high = float(h["value_adjusted_low"]), float(h["value_adjusted_high"])
+    planted = float(h["planted_value"])
+    assert low <= planted <= high
+    assert float(h["value_type_only"]) > high
+
+
+def test_capacity_plans_rank_as_reported():
+    h = pd.read_csv(ROOT / "results" / "headline_numbers.csv", index_col=0)["value"]
+    assert float(h["plan_add_low"]) > float(h["plan_rerank_high"])
+    assert float(h["plan_stretch_low"]) < 0 < float(h["plan_rerank_low"])
+    assert h["top_swing"] == "Untouched leads against similar worked ones"
 
 
 def test_value_cases_are_ordered():
