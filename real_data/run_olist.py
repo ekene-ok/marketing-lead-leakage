@@ -24,6 +24,10 @@ NAMES = {"unknown": "No source recorded", "paid_search": "Paid search", "organic
          "other": "Other", "display": "Display ads", "other_publicities": "Other advertising"}
 
 
+TRAIN_END = "2018-04-01"   # score built on Jan to Mar 2018 leads, tested on Apr to May 2018 leads
+SMOOTH = 30                # pulls small sources and pages toward the average so a few lucky wins don't dominate
+
+
 def run_queries():
     con = duckdb.connect()
     con.execute(f"CREATE TABLE mql AS SELECT * FROM read_csv_auto('{RAW / 'olist_marketing_qualified_leads_dataset.csv'}')")
@@ -35,7 +39,36 @@ def run_queries():
         stem = f.stem.split("_", 1)[1]
         df.to_csv(RES / f"{stem}.csv", index=False)
         out[stem] = df
+    out["lead_quality_tiers"] = lead_quality_tiers(con)
     return out
+
+
+def lead_quality_tiers(con):
+    """Can a simple score from what is known at first contact (source and landing page) sort leads by quality?
+
+    The score is each landing page's win rate on earlier leads, pulled toward its source's win rate when the page
+    has few leads. It is built on January to March 2018 leads only and tested on April and May 2018 leads, so the
+    test leads played no part in building it. Test leads are split into five equal groups by score."""
+    d = con.execute("""SELECT m.first_contact_date AS contacted, COALESCE(m.origin, 'unknown') AS source,
+                              m.landing_page_id AS page, (d.mql_id IS NOT NULL)::INT AS won
+                       FROM mql m LEFT JOIN deals d USING (mql_id)
+                       WHERE m.first_contact_date >= DATE '2018-01-01'""").df()
+    d["contacted"] = pd.to_datetime(d.contacted)
+    train, test = d[d.contacted < TRAIN_END], d[d.contacted >= TRAIN_END].copy()
+    base = train.won.mean()
+    src = train.groupby("source").won.agg(["sum", "size"])
+    src_rate = (src["sum"] + SMOOTH * base) / (src["size"] + SMOOTH)
+    page = train.groupby(["page", "source"]).won.agg(["sum", "size"]).reset_index()
+    page_rate = {(r.page, r.source): (r["sum"] + SMOOTH * src_rate[r.source]) / (r["size"] + SMOOTH)
+                 for _, r in page.iterrows()}
+    test["score"] = [page_rate.get((p, s), src_rate.get(s, base)) for p, s in zip(test.page, test.source)]
+    test["tier"] = pd.qcut(test.score.rank(method="first"), 5, labels=["Bottom fifth", "Fourth", "Middle", "Second", "Top fifth"])
+    t = test.groupby("tier", observed=True).won.agg(leads="size", won="sum", win_rate="mean").reset_index()
+    t["share_of_wins"] = (t.won / t.won.sum()).round(4)
+    t["win_rate"] = t.win_rate.round(4)
+    t = t.iloc[::-1].reset_index(drop=True)
+    t.to_csv(RES / "lead_quality_tiers.csv", index=False)
+    return t
 
 
 def charts(out):
@@ -73,6 +106,29 @@ def charts(out):
     b.credit(fig, SRC)
     b.save(fig, OUT / "03_win_rate_by_landing_page.png")
 
+    # 4. Quality against volume by source
+    q = out["quality_vs_volume"].query("leads >= 300").sort_values("share_of_leads", ascending=False).reset_index(drop=True)
+    soc = q.set_index("source").loc["social"]
+    fig, ax = b.chart(height=5.4, label_in=1.9)
+    b.titles(fig, f"Social media brought {soc.share_of_leads:.0%} of leads but only {soc.share_of_wins:.0%} of the deals won",
+             "Real B2B leads in 2018: each source's share of leads against its share of wins")
+    b.paired_hbar(ax, [NAMES.get(x, x) for x in q.source], list(q.share_of_leads), list(q.share_of_wins),
+                  set(q.index[q.source.isin(["social", "email"])]), lambda v: f"{v:.0%}", HL,
+                  names=("Leads", "Wins"))
+    b.credit(fig, SRC)
+    b.save(fig, OUT / "04_quality_vs_volume.png")
+
+    # 5. A simple score sorts new leads
+    t = out["lead_quality_tiers"]
+    top2 = t.share_of_wins.iloc[:2].sum()
+    fig, ax = b.chart(height=4.6, label_in=0.0, xaxis="ticks", right_in=0.3)
+    b.titles(fig, f"The top fifth of scored leads won {t.win_rate.iloc[0] / t.win_rate.iloc[-1]:.0f} times as often as the bottom fifth",
+             "Real B2B leads from April and May 2018, scored at first contact using January to March results only")
+    b.vbar(ax, list(t.tier), list(t.win_rate), {0}, lambda v: f"{v:.0%}", HL, ymax=0.28)
+    b.note(ax, 1.55, 0.215, f"the top two fifths hold {top2:.0%} of wins", ha="left", va="center")
+    b.credit(fig, SRC)
+    b.save(fig, OUT / "05_lead_quality_tiers.png")
+
 
 def main():
     out = run_queries()
@@ -84,6 +140,8 @@ def main():
     print(t.to_string(index=False))
     print(f"reps with 20+ wins: {len(r)}, median days to win {r.median_days_to_win.min():.0f} to {r.median_days_to_win.max():.0f}")
     print(rec.to_string())
+    print(out["quality_vs_volume"].to_string(index=False))
+    print(out["lead_quality_tiers"].to_string(index=False))
 
 
 if __name__ == "__main__":
