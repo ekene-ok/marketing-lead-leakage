@@ -25,6 +25,7 @@ No company publishes when its reps followed up each lead, so I checked what I co
 
 - **Leads go cold fast:** 55% of won deals closed within two weeks of first contact, and the third month added only 5 points
 - **The best leads had no recorded source:** they became sellers 21% of the time, against about 15% for search, so Marketing couldn't take credit for them
+- **More leads isn't better leads:** social media brought 18% of leads but only 8% of wins. A simple score from source and landing page, known at first contact, picked out a top fifth that won 4 times as often as the bottom fifth
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="real_data/charts/01_days_to_win_dark.png">
@@ -158,7 +159,7 @@ Of leads never routed, 96% were never worked. Across all teams, 27% of disqualif
 ### Benchmarks and real data
 
 - The planted speed effect is milder than published research. In a Harvard Business Review audit of 2,241 US companies, firms that tried to reach a lead within an hour were nearly seven times as likely to qualify it as firms that tried an hour later (Oldroyd, McElheran and Elkington, "The Short Life of Online Sales Leads", 2011)
-- [real_data/](real_data/README.md) runs six queries on Olist's public Marketing Funnel data (Kaggle). It confirms that wins cluster in the first weeks, that a large share of good leads have no recorded source, and that conversion varies widely by landing page. It can't test follow-up speed directly, because Olist only records won deals
+- [real_data/](real_data/README.md) runs seven queries and a lead quality test on Olist's public Marketing Funnel data (Kaggle). It confirms that wins cluster in the first weeks, that a large share of good leads have no recorded source, and that conversion varies widely by landing page and source. A score built on January to March leads sorted April and May leads well (top fifth 21% win rate, bottom fifth 5%). It can't test follow-up speed directly, because Olist only records won deals
 
 ### What would change the answer
 
