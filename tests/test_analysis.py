@@ -56,3 +56,12 @@ def test_every_team_gets_a_review_with_next_steps():
     pages = [p for p in (ROOT / "reviews").glob("*.md") if p.name != "README.md"]
     assert len(pages) == 7
     assert all("## Next steps" in p.read_text() and "1. **" in p.read_text() for p in pages)
+
+
+def test_real_data_lead_score_sorts_new_leads():
+    import pandas as pd
+    from pathlib import Path
+    t = pd.read_csv(Path(__file__).resolve().parents[1] / "real_data" / "results" / "lead_quality_tiers.csv")
+    assert t.win_rate.is_monotonic_decreasing
+    assert abs(t.share_of_wins.sum() - 1) < 0.01
+    assert t.win_rate.iloc[0] > 3 * t.win_rate.iloc[-1]
